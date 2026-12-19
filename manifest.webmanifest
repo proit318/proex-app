@@ -34,5 +34,6 @@
       "purpose": "maskable"
     }
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "description": "柏旭運通客戶專區：提供您即時運務追蹤跟運務查詢"
 }

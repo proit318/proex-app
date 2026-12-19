@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>柏旭運務追蹤</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#E60012">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="柏旭運務追蹤">
+<meta name="application-name" content="柏旭運務追蹤">
+<script>
+  var TARGET = "https://b2b.proshift.com.tw/b2b/login.php";
+  var isApp = window.matchMedia("(display-mode: standalone)").matches ||
+              window.navigator.standalone === true ||
+              /[?&]app=1/.test(location.search);
+  if (isApp) location.replace(TARGET);
+</script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+       background:#f6f6f6;color:#231815;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{background:#fff;max-width:440px;width:100%;border-radius:20px;padding:32px 28px;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}
+  .logo{width:120px;height:120px}
+  h1{font-size:24px;margin:16px 0 4px}
+  .sub{color:#666;margin:0 0 24px;font-size:15px}
+  .btn{display:block;width:100%;padding:14px;border-radius:12px;font-size:17px;font-weight:600;text-decoration:none;border:0;cursor:pointer;margin-bottom:12px}
+  .primary{background:#E60012;color:#fff}
+  .secondary{background:#fff;color:#231815;border:2px solid #231815}
+  .howto{text-align:left;background:#fafafa;border-radius:12px;padding:16px 18px;margin-top:8px;font-size:15px;line-height:1.7}
+  .howto h2{font-size:16px;margin:0 0 6px}
+  .howto ol{margin:0;padding-left:20px}
+  .hidden{display:none}
+  .opening{color:#666}
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" src="icon-512.png" alt="柏旭運通">
+  <h1>柏旭運務追蹤</h1>
+
+  <div id="opening" class="opening hidden">開啟中…</div>
+
+  <div id="landing">
+    <p class="sub">把這個頁面加到桌面，以後一點就能登入</p>
+    <button id="installBtn" class="btn primary hidden">安裝到桌面</button>
+    <a class="btn secondary" href="https://b2b.proshift.com.tw/b2b/login.php">直接前往登入</a>
+
+    <div id="ios" class="howto hidden">
+      <h2>iPhone／iPad 加到主畫面</h2>
+      <ol>
+        <li>點畫面下方的「分享」按鈕（方框加向上箭頭）</li>
+        <li>往下滑，點「加入主畫面」</li>
+        <li>點右上角「新增」</li>
+      </ol>
+    </div>
+    <div id="android" class="howto hidden">
+      <h2>Android 加到主畫面</h2>
+      <ol>
+        <li>若上方出現紅色「安裝到桌面」按鈕，直接點它</li>
+        <li>沒有按鈕的話：點 Chrome 右上角「⋮」→「加到主畫面」或「安裝應用程式」</li>
+      </ol>
+    </div>
+    <div id="desktop" class="howto hidden">
+      <h2>電腦安裝</h2>
+      <ol>
+        <li>若上方出現紅色「安裝到桌面」按鈕，直接點它</li>
+        <li>沒有按鈕的話：Chrome 點網址列右邊的安裝圖示；Edge 點「…」→「應用程式」→「將此網站安裝為應用程式」；Mac Safari 點「檔案」→「加入 Dock」</li>
+      </ol>
+    </div>
+  </div>
+</div>
+<script>
+  if (isApp) {
+    document.getElementById("landing").classList.add("hidden");
+    document.getElementById("opening").classList.remove("hidden");
+  } else {
+    var ua = navigator.userAgent;
+    var iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var android = /Android/.test(ua);
+    document.getElementById(iOS ? "ios" : android ? "android" : "desktop").classList.remove("hidden");
+
+    var deferred;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); deferred = e;
+      document.getElementById("installBtn").classList.remove("hidden");
+    });
+    document.getElementById("installBtn").addEventListener("click", function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; document.getElementById("installBtn").classList.add("hidden"); });
+    });
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  }
+</script>
+</body>
+</html>

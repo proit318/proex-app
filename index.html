@@ -46,7 +46,7 @@
   /* 引導遮罩 */
   #guide{position:fixed;inset:0;background:rgba(0,0,0,.78);color:#fff;z-index:10;display:flex;flex-direction:column;
          align-items:center;justify-content:center;padding:32px;text-align:center}
-  #guide .step{font-size:22px;font-weight:700;line-height:1.6;margin:0 0 10px}
+  #guide .step{font-size:20px;font-weight:700;line-height:1.6;margin:0 0 10px}
   #guide .step b{color:#ffd400}
   #guide .close{margin-top:24px;background:#fff;color:#231815;border:0;border-radius:12px;padding:12px 28px;font-size:16px}
   .arrow{position:fixed;font-size:56px;line-height:1;color:#ffd400}
@@ -143,6 +143,18 @@
     $("guide").addEventListener("click", function (e) { if (e.target.id === "guide") hideGuide(); });
 
     $("installBtn").addEventListener("click", function () {
+      // Android：直接下載安裝 App（APK）
+      if (android) {
+        location.href = "customer-zone.apk";
+        showGuide("", "",
+          '<p class="step">下載開始了，接著：</p>' +
+          '<p class="step">1. 若問「仍要下載？」點 <b>下載</b></p>' +
+          '<p class="step">2. 下載完成點 <b>開啟</b></p>' +
+          '<p class="step">3. 若出現「不允許安裝」<br>點 <b>設定</b> → 開啟 <b>允許這個來源</b> → 返回</p>' +
+          '<p class="step">4. 點 <b>安裝</b></p>' +
+          '<p style="font-size:15px;margin-top:14px">下載沒開始？<a style="color:#ffd400" href="customer-zone.apk">點這裡重新下載</a></p>');
+        return;
+      }
       if (deferred) {
         deferred.prompt();
         deferred.userChoice.then(function (c) { if (c.outcome === "accepted") $("installed").classList.remove("hidden"); });

@@ -102,8 +102,8 @@
     document.getElementById("opening").classList.remove("hidden");
   } else {
     var ua = navigator.userAgent;
-    var iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    var android = /Android/.test(ua);
+    var android = /Android/i.test(ua);
+    var iOS = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
     var inApp = /FBAN|FBAV|FB_IAB|Instagram| Line\/|MicroMessenger|; wv\)/i.test(ua);
     var samsung = /SamsungBrowser/.test(ua);
     if (inApp) {

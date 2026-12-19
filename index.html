@@ -111,6 +111,13 @@
     var samsung = /SamsungBrowser/.test(ua);
     var inApp = /FBAN|FBAV|FB_IAB|Instagram| Line\/|MicroMessenger|; wv\)/i.test(ua);
     var $ = function (id) { return document.getElementById(id); };
+    var firefox = /Firefox|FxiOS/.test(ua);
+    var macSafari = !iOS && !android && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
+    function doPrompt() {
+      var d = deferred; deferred = null;
+      d.prompt();
+      d.userChoice.then(function (c) { if (c.outcome === "accepted") $("installed").classList.remove("hidden"); });
+    }
 
     if (inApp) {
       $("inapp").classList.remove("hidden");
@@ -155,32 +162,41 @@
           '<p style="font-size:15px;margin-top:14px">下載沒開始？<a style="color:#ffd400" href="customer-zone.apk">點這裡重新下載</a></p>');
         return;
       }
-      if (deferred) {
-        deferred.prompt();
-        deferred.userChoice.then(function (c) { if (c.outcome === "accepted") $("installed").classList.remove("hidden"); });
-        deferred = null;
-        return;
-      }
+      if (deferred) { doPrompt(); return; }
       if (iOS) {
         showGuide("bottom", "⬇",
           '<p class="step">1. 點下方 <span class="icon-share">⬆</span> <b>分享</b></p>' +
           '<p class="step">2. 點 <b>加入主畫面</b></p>' +
           '<p class="step">3. 點右上角 <b>新增</b></p>');
-      } else if (samsung) {
-        showGuide("bottom", "⬇",
-          '<p class="step">1. 點下方 <b>≡</b> 選單</p>' +
-          '<p class="step">2. 點 <b>新增頁面至</b></p>' +
-          '<p class="step">3. 選 <b>主螢幕</b></p>');
-      } else if (android) {
-        showGuide("top-right", "⬆",
-          '<p class="step">1. 點右上角 <b>⋮</b></p>' +
-          '<p class="step">2. 往下捲，點 <b>安裝應用程式</b><br>或 <b>安裝並建立捷徑</b></p>' +
-          '<p class="step">3. 點 <b>安裝</b></p>');
-      } else {
-        showGuide("top-right", "⬆",
-          '<p class="step">點網址列右邊的 <b>安裝</b> 圖示</p>' +
-          '<p class="step">或選單 → <b>安裝此網站為應用程式</b></p>');
+        return;
       }
+      if (macSafari) {
+        showGuide("", "",
+          '<p class="step">1. 點螢幕最上方選單 <b>檔案</b></p>' +
+          '<p class="step">2. 點 <b>加入 Dock</b></p>' +
+          '<p class="step">3. 點 <b>加入</b></p>');
+        return;
+      }
+      if (firefox) {
+        showGuide("", "",
+          '<p class="step">Firefox 無法安裝</p>' +
+          '<p class="step">請改用 <b>Chrome</b> 或 <b>Edge</b> 開啟這個網址</p>');
+        return;
+      }
+      // Chrome／Edge：安裝訊號可能還沒到，最多等 3 秒
+      var btn = $("installBtn"), label = btn.textContent, waited = 0;
+      btn.textContent = "準備安裝中…"; btn.disabled = true;
+      var timer = setInterval(function () {
+        waited += 200;
+        if (deferred || waited >= 3000) {
+          clearInterval(timer); btn.textContent = label; btn.disabled = false;
+          if (deferred) { doPrompt(); return; }
+          showGuide("top-right", "⬆",
+            '<p class="step">可能<b>已經安裝過</b>了：<br>請到「應用程式」或「開始」功能表找 <b>客戶專區</b></p>' +
+            '<p class="step">還沒安裝的話：<br>點網址列最右邊的 <b>安裝</b> 小圖示（電腦螢幕加箭頭）</p>' +
+            '<p class="step">或右上角 <b>⋮</b> →「投放、儲存及分享」→ <b>安裝網頁應用程式</b></p>');
+        }
+      }, 200);
     });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

@@ -44,7 +44,7 @@
   .done{color:#1a7f37;font-weight:700;font-size:17px;margin:8px 0 16px}
 
   /* 引導遮罩 */
-  #guide{position:fixed;inset:0;background:rgba(0,0,0,.78);color:#fff;z-index:10;display:flex;flex-direction:column;
+  #guide{position:fixed;inset:0;background:rgba(0,0,0,.92);color:#fff;z-index:10;display:flex;flex-direction:column;
          align-items:center;justify-content:center;padding:32px;text-align:center}
   #guide .step{font-size:20px;font-weight:700;line-height:1.6;margin:0 0 10px}
   #guide .step b{color:#ffd400}
@@ -147,11 +147,11 @@
       if (android) {
         location.href = "customer-zone.apk";
         showGuide("", "",
-          '<p class="step">下載開始了，接著：</p>' +
-          '<p class="step">1. 若問「仍要下載？」點 <b>下載</b></p>' +
-          '<p class="step">2. 下載完成點 <b>開啟</b></p>' +
-          '<p class="step">3. 若出現「不允許安裝」<br>點 <b>設定</b> → 開啟 <b>允許這個來源</b> → 返回</p>' +
-          '<p class="step">4. 點 <b>安裝</b></p>' +
+          '<p class="step">下載中，接著照做：</p>' +
+          '<p class="step">1. 下載完成，點上方 <b>開啟</b></p>' +
+          '<p class="step">2. 若出現「不允許安裝」<br>點 <b>設定</b> → 開啟 <b>允許這個來源</b><br>→ 按左上角 <b>←</b> 返回</p>' +
+          '<p class="step">3. 再點一次 <b>customer-zone.apk</b></p>' +
+          '<p class="step">4. 點 <b>安裝</b><br>（若出現 Play 安全防護：點 <b>掃描應用程式</b> → <b>安裝</b>）</p>' +
           '<p style="font-size:15px;margin-top:14px">下載沒開始？<a style="color:#ffd400" href="customer-zone.apk">點這裡重新下載</a></p>');
         return;
       }

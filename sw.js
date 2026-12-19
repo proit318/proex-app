@@ -1,4 +1,4 @@
-// 柏旭運務追蹤：最簡背景程式（讓瀏覽器認定可安裝）
+// 客戶專區：最簡背景程式（讓瀏覽器認定可安裝）
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

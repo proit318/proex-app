@@ -1,6 +1,6 @@
 {
-  "name": "柏旭運務追蹤",
-  "short_name": "柏旭運務追蹤",
+  "name": "客戶專區",
+  "short_name": "客戶專區",
   "lang": "zh-TW",
   "id": "./",
   "start_url": "./?app=1",

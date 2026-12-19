@@ -31,14 +31,29 @@
   .logo{width:120px;height:120px}
   h1{font-size:24px;margin:16px 0 4px}
   .sub{color:#666;margin:0 0 24px;font-size:15px}
-  .btn{display:block;width:100%;padding:14px;border-radius:12px;font-size:17px;font-weight:600;text-decoration:none;border:0;cursor:pointer;margin-bottom:12px}
+  .btn{display:block;width:100%;padding:16px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none;border:0;cursor:pointer;margin-bottom:12px}
   .primary{background:#E60012;color:#fff}
-  .secondary{background:#fff;color:#231815;border:2px solid #231815}
+  .link{background:none;color:#666;font-size:15px;font-weight:400;text-decoration:underline;padding:8px}
   .howto{text-align:left;background:#fafafa;border-radius:12px;padding:16px 18px;margin-top:8px;font-size:15px;line-height:1.7}
   .howto h2{font-size:16px;margin:0 0 6px}
   .howto ol{margin:0;padding-left:20px}
-  .hidden{display:none}
+  .warn{background:#fff4f4;border:2px solid #E60012}
+  .hidden{display:none !important}
   .opening{color:#666}
+  .done{color:#1a7f37;font-weight:700;font-size:17px;margin:8px 0 16px}
+
+  /* 引導遮罩 */
+  #guide{position:fixed;inset:0;background:rgba(0,0,0,.78);color:#fff;z-index:10;display:flex;flex-direction:column;
+         align-items:center;justify-content:center;padding:32px;text-align:center}
+  #guide .step{font-size:22px;font-weight:700;line-height:1.6;margin:0 0 10px}
+  #guide .step b{color:#ffd400}
+  #guide .close{margin-top:24px;background:#fff;color:#231815;border:0;border-radius:12px;padding:12px 28px;font-size:16px}
+  .arrow{position:fixed;font-size:56px;line-height:1;color:#ffd400}
+  .arrow.top-right{top:6px;right:14px;animation:bobup 1s ease-in-out infinite}
+  .arrow.bottom{bottom:10px;left:50%;margin-left:-20px;animation:bobdown 1s ease-in-out infinite}
+  @keyframes bobup{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @keyframes bobdown{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+  .icon-share{display:inline-block;border:2px solid #ffd400;border-radius:6px;padding:0 6px;font-size:18px}
 </style>
 </head>
 <body>
@@ -49,53 +64,40 @@
   <div id="opening" class="opening hidden">開啟中…</div>
 
   <div id="landing">
-    <p class="sub">把這個頁面加到桌面，以後一點就能登入</p>
-    <button id="installBtn" class="btn primary hidden">安裝到桌面</button>
-    <a class="btn secondary" href="https://b2b.proshift.com.tw/b2b/login.php">直接前往登入</a>
-
-    <div id="inapp" class="howto hidden" style="background:#fff4f4;border:2px solid #E60012">
+    <div id="inapp" class="howto warn hidden">
       <h2>請先用瀏覽器開啟這一頁</h2>
-      <p style="margin:0 0 10px">你現在是在 LINE／Facebook／Instagram 等 App 裡面開啟，無法加到主畫面。</p>
+      <p style="margin:0 0 10px">你現在是在 LINE／Facebook／Instagram 裡面開啟，無法安裝。</p>
       <a id="openChrome" class="btn primary hidden" href="#">用 Chrome 開啟</a>
       <ol>
         <li>點右上角「⋮」或「…」</li>
         <li>選「用瀏覽器開啟」或「以預設瀏覽器開啟」</li>
-        <li>開啟後再照下面步驟加到主畫面</li>
       </ol>
     </div>
-    <div id="ios" class="howto hidden">
-      <h2>iPhone／iPad 加到主畫面</h2>
-      <ol>
-        <li>點畫面下方的「分享」按鈕（方框加向上箭頭）</li>
-        <li>往下滑，點「加入主畫面」</li>
-        <li>點右上角「新增」</li>
-      </ol>
-    </div>
-    <div id="android" class="howto hidden">
-      <h2>Android 加到主畫面</h2>
-      <ol>
-        <li>若上方出現紅色「安裝到桌面」按鈕，直接點它</li>
-        <li>沒有按鈕的話：點 Chrome 右上角「⋮」，<b>往下捲動選單</b>，找「安裝並建立捷徑」或「安裝應用程式」（舊版 Chrome 叫「加到主畫面」）</li>
-        <li>出現視窗後點「安裝」或「新增」</li>
-      </ol>
-    </div>
-    <div id="samsung" class="howto hidden">
-      <h2>三星瀏覽器加到主畫面</h2>
-      <ol>
-        <li>點畫面下方「≡」選單</li>
-        <li>點「新增頁面至」（或「加入頁面至」）</li>
-        <li>選「主螢幕」，再點「新增」</li>
-      </ol>
-    </div>
-    <div id="desktop" class="howto hidden">
-      <h2>電腦安裝</h2>
-      <ol>
-        <li>若上方出現紅色「安裝到桌面」按鈕，直接點它</li>
-        <li>沒有按鈕的話：Chrome 點網址列右邊的安裝圖示；Edge 點「…」→「應用程式」→「將此網站安裝為應用程式」；Mac Safari 點「檔案」→「加入 Dock」</li>
-      </ol>
+
+    <div id="main">
+      <p class="sub">一鍵安裝到桌面，以後點圖示就能登入</p>
+      <div id="installed" class="done hidden">✓ 已安裝！請到桌面找「柏旭運務追蹤」</div>
+      <button id="installBtn" class="btn primary">安裝到桌面</button>
+      <a class="btn link" href="https://b2b.proshift.com.tw/b2b/login.php">先不用，直接登入</a>
+
+      <div id="desktop" class="howto hidden">
+        <h2>如果按鈕沒反應</h2>
+        <ol>
+          <li>Chrome：點網址列右邊的安裝圖示</li>
+          <li>Edge：「…」→「應用程式」→「將此網站安裝為應用程式」</li>
+          <li>Mac Safari：「檔案」→「加入 Dock」</li>
+        </ol>
+      </div>
     </div>
   </div>
 </div>
+
+<div id="guide" class="hidden">
+  <div id="arrow" class="arrow"></div>
+  <div id="guideText"></div>
+  <button class="close" id="guideClose">知道了</button>
+</div>
+
 <script>
   if (isApp) {
     document.getElementById("landing").classList.add("hidden");
@@ -104,28 +106,69 @@
     var ua = navigator.userAgent;
     var android = /Android/i.test(ua);
     var iOS = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
-    var inApp = /FBAN|FBAV|FB_IAB|Instagram| Line\/|MicroMessenger|; wv\)/i.test(ua);
     var samsung = /SamsungBrowser/.test(ua);
+    var inApp = /FBAN|FBAV|FB_IAB|Instagram| Line\/|MicroMessenger|; wv\)/i.test(ua);
+    var $ = function (id) { return document.getElementById(id); };
+
     if (inApp) {
-      document.getElementById("inapp").classList.remove("hidden");
+      $("inapp").classList.remove("hidden");
+      $("main").classList.add("hidden");
       if (android) {
-        var oc = document.getElementById("openChrome");
-        oc.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
-        oc.classList.remove("hidden");
+        $("openChrome").href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
+        $("openChrome").classList.remove("hidden");
       }
     }
-    document.getElementById(iOS ? "ios" : samsung ? "samsung" : android ? "android" : "desktop").classList.remove("hidden");
+    if (!iOS && !android) $("desktop").classList.remove("hidden");
 
-    var deferred;
-    window.addEventListener("beforeinstallprompt", function (e) {
-      e.preventDefault(); deferred = e;
-      document.getElementById("installBtn").classList.remove("hidden");
+    // Chrome／Edge／三星：先攔下系統安裝視窗，按鈕一按就跳出
+    var deferred = null;
+    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
+    window.addEventListener("appinstalled", function () {
+      deferred = null;
+      $("installed").classList.remove("hidden");
+      $("installBtn").classList.add("hidden");
+      hideGuide();
     });
-    document.getElementById("installBtn").addEventListener("click", function () {
-      if (!deferred) return;
-      deferred.prompt();
-      deferred.userChoice.finally(function () { deferred = null; document.getElementById("installBtn").classList.add("hidden"); });
+
+    function showGuide(arrowPos, arrowChar, html) {
+      $("arrow").className = "arrow " + arrowPos;
+      $("arrow").textContent = arrowChar;
+      $("guideText").innerHTML = html;
+      $("guide").classList.remove("hidden");
+    }
+    function hideGuide() { $("guide").classList.add("hidden"); }
+    $("guideClose").addEventListener("click", hideGuide);
+    $("guide").addEventListener("click", function (e) { if (e.target.id === "guide") hideGuide(); });
+
+    $("installBtn").addEventListener("click", function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function (c) { if (c.outcome === "accepted") $("installed").classList.remove("hidden"); });
+        deferred = null;
+        return;
+      }
+      if (iOS) {
+        showGuide("bottom", "⬇",
+          '<p class="step">1. 點下方 <span class="icon-share">⬆</span> <b>分享</b></p>' +
+          '<p class="step">2. 點 <b>加入主畫面</b></p>' +
+          '<p class="step">3. 點右上角 <b>新增</b></p>');
+      } else if (samsung) {
+        showGuide("bottom", "⬇",
+          '<p class="step">1. 點下方 <b>≡</b> 選單</p>' +
+          '<p class="step">2. 點 <b>新增頁面至</b></p>' +
+          '<p class="step">3. 選 <b>主螢幕</b></p>');
+      } else if (android) {
+        showGuide("top-right", "⬆",
+          '<p class="step">1. 點右上角 <b>⋮</b></p>' +
+          '<p class="step">2. 往下捲，點 <b>安裝應用程式</b><br>或 <b>安裝並建立捷徑</b></p>' +
+          '<p class="step">3. 點 <b>安裝</b></p>');
+      } else {
+        showGuide("top-right", "⬆",
+          '<p class="step">點網址列右邊的 <b>安裝</b> 圖示</p>' +
+          '<p class="step">或選單 → <b>安裝此網站為應用程式</b></p>');
+      }
     });
+
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
   }
 </script>

@@ -4,203 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>客戶專區</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#E60012">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="客戶專區">
-<meta name="application-name" content="客戶專區">
 <meta name="description" content="柏旭運通客戶專區：提供您即時運務追蹤跟運務查詢">
+<meta name="theme-color" content="#E60012">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="客戶專區">
 <script>
-  var TARGET = "https://b2b.proshift.com.tw/b2b/login.php";
-  var isApp = window.matchMedia("(display-mode: standalone)").matches ||
-              window.navigator.standalone === true ||
-              /[?&]app=1/.test(location.search);
-  if (isApp) location.replace(TARGET);
-  // LINE 內建瀏覽器：自動改用手機預設瀏覽器開啟
-  else if (/ Line\//i.test(navigator.userAgent) && !/openExternalBrowser=1/.test(location.search))
+  var LOGIN = "https://b2b.proshift.com.tw/b2b/login.php";
+  var ua = navigator.userAgent;
+  // Opened from the desktop icon: go straight to the login page
+  var fromIcon = matchMedia("(display-mode: standalone)").matches ||
+                 navigator.standalone === true || /[?&]app=1/.test(location.search);
+  if (fromIcon) location.replace(LOGIN);
+  // LINE: leave the in-app browser, which cannot create shortcuts
+  else if (/ Line\//i.test(ua) && !/openExternalBrowser=1/.test(location.search))
     location.replace(location.pathname + "?openExternalBrowser=1");
+  // Listen early: the browser may fire this before the page finishes loading
+  var installEvent = null;
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvent = e; });
 </script>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-       background:#f6f6f6;color:#231815;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{background:#fff;max-width:440px;width:100%;border-radius:20px;padding:32px 28px;box-shadow:0 6px 24px rgba(0,0,0,.08);text-align:center}
-  .logo{width:120px;height:120px}
-  h1{font-size:24px;margin:16px 0 4px}
-  .sub{color:#666;margin:0 0 24px;font-size:15px}
-  .btn{display:block;width:100%;padding:16px;border-radius:14px;font-size:18px;font-weight:700;text-decoration:none;border:0;cursor:pointer;margin-bottom:12px}
-  .primary{background:#E60012;color:#fff}
-  .link{background:none;color:#666;font-size:15px;font-weight:400;text-decoration:underline;padding:8px}
-  .howto{text-align:left;background:#fafafa;border-radius:12px;padding:16px 18px;margin-top:8px;font-size:15px;line-height:1.7}
-  .howto h2{font-size:16px;margin:0 0 6px}
-  .howto ol{margin:0;padding-left:20px}
-  .warn{background:#fff4f4;border:2px solid #E60012}
-  .hidden{display:none !important}
-  .opening{color:#666}
-  .done{color:#1a7f37;font-weight:700;font-size:17px;margin:8px 0 16px}
-
-  /* 引導遮罩 */
-  #guide{position:fixed;inset:0;background:rgba(0,0,0,.92);color:#fff;z-index:10;display:flex;flex-direction:column;
-         align-items:center;justify-content:center;padding:32px;text-align:center}
-  #guide .step{font-size:20px;font-weight:700;line-height:1.6;margin:0 0 10px}
-  #guide .step b{color:#ffd400}
-  #guide .close{margin-top:24px;background:#fff;color:#231815;border:0;border-radius:12px;padding:12px 28px;font-size:16px}
-  .arrow{position:fixed;font-size:56px;line-height:1;color:#ffd400}
-  .arrow.top-right{top:6px;right:14px;animation:bobup 1s ease-in-out infinite}
-  .arrow.bottom{bottom:10px;left:50%;margin-left:-20px;animation:bobdown 1s ease-in-out infinite}
-  @keyframes bobup{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-  @keyframes bobdown{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
-  .icon-share{display:inline-block;border:2px solid #ffd400;border-radius:6px;padding:0 6px;font-size:18px}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       padding:32px 24px;background:#fff;color:#231815;text-align:center;
+       font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+  main{width:100%;max-width:400px}
+  .logo{width:128px;height:128px;display:block;margin:0 auto 20px}
+  h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+  .lead{margin:0 0 32px;color:#5f5654;font-size:16px;line-height:1.6}
+  button,.btn{display:block;width:100%;min-height:64px;padding:16px;border:0;border-radius:14px;background:#E60012;color:#fff;
+       font-family:inherit;font-size:21px;font-weight:700;line-height:1.4;text-decoration:none;text-align:center;cursor:pointer}
+  button:disabled{opacity:.6}
+  :focus-visible{outline:3px solid #231815;outline-offset:3px}
+  .plain{display:inline-block;margin-top:14px;padding:12px;color:#5f5654;font-size:16px}
+  #result{text-align:left;font-size:18px;line-height:1.6}
+  #result h2{font-size:21px;margin:0 0 16px;text-align:center}
+  #result p{margin:0 0 14px}
+  ol{list-style:none;counter-reset:n;margin:0;padding:0}
+  li{counter-increment:n;display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #e8e4e3;font-size:19px}
+  li::before{content:counter(n);flex:none;width:32px;height:32px;border-radius:50%;background:#231815;color:#fff;
+       font-weight:700;font-size:17px;display:grid;place-items:center}
+  li svg{flex:none;width:30px;height:30px;margin-left:auto;fill:none;stroke:#231815;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<div class="card">
-  <img class="logo" src="icon-512.png" alt="柏旭運通">
+<main>
+  <img class="logo" src="icon-512.png" width="128" height="128" alt="">
   <h1>柏旭運通客戶專區</h1>
-
-  <div id="opening" class="opening hidden">開啟中…</div>
-
-  <div id="landing">
-    <div id="inapp" class="howto warn hidden">
-      <h2>請先用瀏覽器開啟這一頁</h2>
-      <p style="margin:0 0 10px">你現在是在 LINE／Facebook／Instagram 裡面開啟，無法安裝。</p>
-      <a id="openChrome" class="btn primary hidden" href="#">用 Chrome 開啟</a>
-      <ol>
-        <li>點右上角「⋮」或「…」</li>
-        <li>選「用瀏覽器開啟」或「以預設瀏覽器開啟」</li>
-      </ol>
-    </div>
-
-    <div id="main">
-      <p class="sub" style="margin-bottom:6px">提供您即時運務追蹤跟運務查詢</p>
-      <p class="sub">一鍵安裝到桌面，以後點圖示就能登入</p>
-      <div id="installed" class="done hidden">✓ 已安裝！請到桌面找「客戶專區」</div>
-      <button id="installBtn" class="btn primary">安裝到桌面</button>
-      <a class="btn link" href="https://b2b.proshift.com.tw/b2b/login.php">先不用，直接登入</a>
-
-      <div id="desktop" class="howto hidden">
-        <h2>如果按鈕沒反應</h2>
-        <ol>
-          <li>Chrome：點網址列右邊的安裝圖示</li>
-          <li>Edge：「…」→「應用程式」→「將此網站安裝為應用程式」</li>
-          <li>Mac Safari：「檔案」→「加入 Dock」</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div id="guide" class="hidden">
-  <div id="arrow" class="arrow"></div>
-  <div id="guideText"></div>
-  <button class="close" id="guideClose">知道了</button>
-</div>
-
+  <p class="lead">提供您即時運務追蹤跟運務查詢</p>
+  <button id="add">加到桌面</button>
+  <div id="result" role="status" hidden></div>
+  <a class="plain" href="https://b2b.proshift.com.tw/b2b/login.php">直接登入</a>
+</main>
 <script>
-  if (isApp) {
-    document.getElementById("landing").classList.add("hidden");
-    document.getElementById("opening").classList.remove("hidden");
-  } else {
-    var ua = navigator.userAgent;
-    var android = /Android/i.test(ua);
-    var iOS = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
-    var samsung = /SamsungBrowser/.test(ua);
-    var inApp = /FBAN|FBAV|FB_IAB|Instagram| Line\/|MicroMessenger|; wv\)/i.test(ua);
-    var $ = function (id) { return document.getElementById(id); };
-    var firefox = /Firefox|FxiOS/.test(ua);
-    var macSafari = !iOS && !android && /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
-    function doPrompt() {
-      var d = deferred; deferred = null;
-      d.prompt();
-      d.userChoice.then(function (c) { if (c.outcome === "accepted") $("installed").classList.remove("hidden"); });
-    }
+(function () {
+  var add = document.getElementById("add"), result = document.getElementById("result");
+  var android = /Android/i.test(ua);
+  var ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram| Line\/|MicroMessenger|; wv\)/i.test(ua);
+  var mac = !ios && /Macintosh/.test(ua);
+  var macSafari = mac && !/Chrome|Chromium|Edg|OPR|Firefox/.test(ua);
+  var firefox = /Firefox|FxiOS/.test(ua);
 
-    if (inApp) {
-      $("inapp").classList.remove("hidden");
-      $("main").classList.add("hidden");
-      if (android) {
-        $("openChrome").href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end";
-        $("openChrome").classList.remove("hidden");
-      }
-    }
-    if (!iOS && !android) $("desktop").classList.remove("hidden");
-
-    // Chrome／Edge／三星：先攔下系統安裝視窗，按鈕一按就跳出
-    var deferred = null;
-    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; });
-    window.addEventListener("appinstalled", function () {
-      deferred = null;
-      $("installed").classList.remove("hidden");
-      $("installBtn").classList.add("hidden");
-      hideGuide();
-    });
-
-    function showGuide(arrowPos, arrowChar, html) {
-      $("arrow").className = "arrow " + arrowPos;
-      $("arrow").textContent = arrowChar;
-      $("guideText").innerHTML = html;
-      $("guide").classList.remove("hidden");
-    }
-    function hideGuide() { $("guide").classList.add("hidden"); }
-    $("guideClose").addEventListener("click", hideGuide);
-    $("guide").addEventListener("click", function (e) { if (e.target.id === "guide") hideGuide(); });
-
-    $("installBtn").addEventListener("click", function () {
-      // Android：直接下載安裝 App（APK）
-      if (android) {
-        location.href = "customer-zone.apk";
-        showGuide("", "",
-          '<p class="step">下載中，接著照做：</p>' +
-          '<p class="step">1. 下載完成，點上方 <b>開啟</b></p>' +
-          '<p class="step">2. 若出現「不允許安裝」<br>點 <b>設定</b> → 開啟 <b>允許這個來源</b><br>→ 按左上角 <b>←</b> 返回</p>' +
-          '<p class="step">3. 再點一次 <b>customer-zone.apk</b></p>' +
-          '<p class="step">4. 點 <b>安裝</b><br>（若出現 Play 安全防護：點 <b>掃描應用程式</b> → <b>安裝</b>）</p>' +
-          '<p style="font-size:15px;margin-top:14px">下載沒開始？<a style="color:#ffd400" href="customer-zone.apk">點這裡重新下載</a></p>');
-        return;
-      }
-      if (deferred) { doPrompt(); return; }
-      if (iOS) {
-        showGuide("bottom", "⬇",
-          '<p class="step">1. 點下方 <span class="icon-share">⬆</span> <b>分享</b></p>' +
-          '<p class="step">2. 點 <b>加入主畫面</b></p>' +
-          '<p class="step">3. 點右上角 <b>新增</b></p>');
-        return;
-      }
-      if (macSafari) {
-        showGuide("", "",
-          '<p class="step">1. 點螢幕最上方選單 <b>檔案</b></p>' +
-          '<p class="step">2. 點 <b>加入 Dock</b></p>' +
-          '<p class="step">3. 點 <b>加入</b></p>');
-        return;
-      }
-      if (firefox) {
-        showGuide("", "",
-          '<p class="step">Firefox 無法安裝</p>' +
-          '<p class="step">請改用 <b>Chrome</b> 或 <b>Edge</b> 開啟這個網址</p>');
-        return;
-      }
-      // Chrome／Edge：安裝訊號可能還沒到，最多等 3 秒
-      var btn = $("installBtn"), label = btn.textContent, waited = 0;
-      btn.textContent = "準備安裝中…"; btn.disabled = true;
-      var timer = setInterval(function () {
-        waited += 200;
-        if (deferred || waited >= 3000) {
-          clearInterval(timer); btn.textContent = label; btn.disabled = false;
-          if (deferred) { doPrompt(); return; }
-          showGuide("top-right", "⬆",
-            '<p class="step">可能<b>已經安裝過</b>了：<br>請到「應用程式」或「開始」功能表找 <b>客戶專區</b></p>' +
-            '<p class="step">還沒安裝的話：<br>點網址列最右邊的 <b>安裝</b> 小圖示（電腦螢幕加箭頭）</p>' +
-            '<p class="step">或右上角 <b>⋮</b> →「投放、儲存及分享」→ <b>安裝網頁應用程式</b></p>');
-        }
-      }, 200);
-    });
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+  var ICON = {
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H6v12h12V9h-2M12 15V3M8.5 6.5 12 3l3.5 3.5"/></svg>',
+    down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>'
+  };
+  var label = mac ? "加到這台電腦" : "加到桌面";
+  add.textContent = label;
+  function show(html) { result.innerHTML = html; result.hidden = false; add.hidden = true; }
+  function steps(title, list) {
+    show("<h2>" + title + "</h2><ol>" + list.map(function (s) {
+      return "<li><span>" + s[0] + "</span>" + (ICON[s[1]] || "") + "</li>"; }).join("") + "</ol>");
   }
+  function done() {
+    show('<h2>完成</h2><p style="text-align:center">' + (mac ? "請到「應用程式」或「啟動台」" : "請到桌面") + "點「客戶專區」。</p>");
+  }
+  function ask() {
+    var e = installEvent; installEvent = null;
+    e.prompt();
+    e.userChoice.then(function (c) { if (c.outcome === "accepted") return done();
+      // A cancelled prompt cannot be reused: a reload gets a new one
+      add.textContent = "再試一次";
+      add.onclick = function () { location.reload(); };
+    });
+  }
+  function cannotAsk() {
+    if (android) {
+      show('<p>這個瀏覽器無法自動加到桌面。如果桌面已經有「客戶專區」，直接點它就好。</p>' +
+           '<a class="btn" href="customer-zone.apk">改用安裝檔</a>' +
+           '<ol><li><span>下載完點「開啟」</span></li><li><span>若被擋下，點「設定」，打開「允許這個來源」，再返回</span></li><li><span>點「安裝」</span></li></ol>');
+    } else {
+      show('<p>電腦裡可能已經有「客戶專區」了，請先找找看。</p>' +
+           '<p>沒有的話，請點網址列右邊的安裝圖示，或改用 Chrome、Edge 開啟這個網址。</p>');
+    }
+  }
+
+  function iosSteps() {
+    if (/CriOS|EdgiOS/.test(ua)) return steps("照著點，加到主畫面", [["點網址列旁的「分享」", "share"], ["點「加入主畫面」", "plus"], ["點右上角的「加入」"]]);
+    var v = /Version\/(\d+)/.exec(ua), phone = /iPhone|iPod/.test(ua);
+    var last = [["點「加入主畫面」", "plus"], ["點右上角的「加入」"]];
+    // iOS 26 moved Share behind the ⋯ button and folded the action list
+    steps("照著點，加到主畫面", v && +v[1] >= 26
+      ? (phone ? [["點右下角的「⋯」", "more"]] : []).concat([["點「分享」", "share"], ["點「檢視較多」", "down"]], last)
+      : [["點「分享」", "share"], ["往下滑，點「加入主畫面」", "plus"], ["點右上角的「加入」"]]);
+  }
+
+  if (inApp) {
+    add.textContent = "用瀏覽器開啟";
+    add.onclick = function () {
+      if (android) location.href = "intent://" + location.host + location.pathname + "#Intent;scheme=https;end";
+      steps("請改用瀏覽器開啟", [["點右上角的選單", "more"], ["點「用瀏覽器開啟」"]]);
+    };
+  } else if (ios) {
+    iosSteps();                       // Apple offers no automatic way: show the steps at once
+  } else if (macSafari) {
+    add.onclick = function () { steps("照著點，加到 Dock", [["點螢幕最上方的「檔案」"], ["點「加入 Dock」"], ["點「加入」"]]); };
+  } else if (firefox && !android) {
+    add.onclick = function () { show("<p>Firefox 無法加到桌面，請改用 Chrome 或 Edge 開啟這個網址。</p>"); };
+  } else {
+    add.onclick = function () {
+      if (installEvent) return ask();
+      // The signal can arrive a moment after the page: wait up to 3 seconds
+      add.disabled = true; add.textContent = "請稍候…";
+      var tries = 0, timer = setInterval(function () {
+        if (!installEvent && ++tries < 15) return;
+        clearInterval(timer); add.disabled = false; add.textContent = label;
+        installEvent ? ask() : cannotAsk();
+      }, 200);
+    };
+    addEventListener("appinstalled", done);
+  }
+  if (!fromIcon && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+})();
 </script>
 </body>
 </html>
